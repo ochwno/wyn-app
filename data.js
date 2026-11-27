@@ -20,9 +20,9 @@ window.WYN_DATA = {
   ],
 
   colors: {
-    live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live" },
-    group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습" },
-    unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습" },
+    live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live", border: "#E6E6E6" },
+    group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습", border: "#5A4C44" },
+    unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습", border: "#8EC4E8" },
     me: { bg: "#FFF4F7", fg: "#111111", name: "개인 일정", border: "#F3D3DC" },
     study: { bg: "#FFFBE8", fg: "#111111", name: "자기계발", border: "#EFE2A8" },
   },

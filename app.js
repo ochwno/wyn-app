@@ -213,7 +213,7 @@
 
   // ---------- 달력 ----------
   function chip(kind, text) {
-    var c = el("div", "chip" + (kind === "live" ? " live" : "") + (isKindHidden(kind) ? " blur" : ""));
+    var c = el("div", "chip" + (isKindHidden(kind) ? " blur" : ""));
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
     if (COLORS[kind].border) c.style.border = "1px solid " + COLORS[kind].border;
@@ -538,6 +538,18 @@
     return row;
   }
 
+  function moveSomeday(id, dir) {
+    var i = -1;
+    for (var n = 0; n < somedayItems.length; n++) { if (somedayItems[n].id === id) { i = n; break; } }
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= somedayItems.length) return;
+    var tmp = somedayItems[i];
+    somedayItems[i] = somedayItems[j];
+    somedayItems[j] = tmp;
+    saveSomedayItems();
+    renderSomeday();
+  }
+
   function addSomeday() {
     var label = (somedayDraft || "").trim();
     if (!label) return;
@@ -568,9 +580,29 @@
     memo.appendChild(head);
     if (somedayOpen) {
       var body = el("div", "someday-body");
-      somedayItems.forEach(function (it) {
+      somedayItems.forEach(function (it, idx) {
         var row = el("div", "someday-row");
         row.appendChild(somedayTick(it));
+        var move = el("div", "someday-move");
+        var up = el("button", null, "▲");
+        up.type = "button";
+        up.setAttribute("aria-label", it.label + " 위로");
+        up.disabled = idx === 0;
+        up.addEventListener("click", function (e) {
+          e.stopPropagation();
+          moveSomeday(it.id, -1);
+        });
+        var down = el("button", null, "▼");
+        down.type = "button";
+        down.setAttribute("aria-label", it.label + " 아래로");
+        down.disabled = idx === somedayItems.length - 1;
+        down.addEventListener("click", function (e) {
+          e.stopPropagation();
+          moveSomeday(it.id, 1);
+        });
+        move.appendChild(up);
+        move.appendChild(down);
+        row.appendChild(move);
         var del = el("button", "someday-del", "×");
         del.type = "button";
         del.setAttribute("aria-label", it.label + " 삭제");

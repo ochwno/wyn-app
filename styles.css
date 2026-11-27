@@ -65,9 +65,8 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .cal-cell.selected { box-shadow: inset 0 0 0 2px #888888; }
 .cal-num { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.4; color: #111111; }
 .cal-num.sun { color: #D93636; } .cal-num.sat { color: #2F6FD0; }
-.chip { border-radius: 3px; padding: 1px 2px; font-size: 6px; line-height: 8px; margin-top: 2px; letter-spacing: -0.5px; text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-text-size-adjust: none; }
-.chip.live { border: 1px solid #BBBBBB; white-space: nowrap; overflow-wrap: normal; }
-.chip .chip-time { margin-top: 2px; }
+.chip { border-radius: 3px; padding: 1px 2px; font-size: 6px; font-weight: 400; line-height: 8px; margin-top: 2px; letter-spacing: -0.5px; text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-text-size-adjust: none; border: 1px solid transparent; box-sizing: border-box; }
+.chip .chip-time { margin-top: 2px; font-weight: inherit; }
 .chip.blur { filter: blur(3px); -webkit-filter: blur(3px); user-select: none; }
 
 /* 언젠가 할 일 — 맨 위 접이식 메모장 */
@@ -104,16 +103,38 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .someday-row .tick.checked { color: #8A7A6A; }
 .someday-row .tick .box { background: #FFFDF8; border-color: #C9B89A; }
 .someday-row .tick.checked .box { background: #3A2F24; border-color: #3A2F24; color: #FFFDF8; }
+.someday-move { display: flex; flex-direction: column; flex-shrink: 0; margin-top: 2px; }
+.someday-move button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8A7A6A;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.someday-move button:disabled { opacity: 0.28; cursor: default; }
 .someday-del {
   border: 0;
   background: transparent;
   color: #8A7A6A;
   font-size: 16px;
   line-height: 20px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 6px 4px;
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 .someday-add { display: flex; gap: 6px; margin-top: 8px; }
 .someday-add input {
