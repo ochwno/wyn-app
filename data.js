@@ -115,7 +115,7 @@ window.WYN_DATA = {
     bad: [],
     days: [
       { d: 28, w: "토", star: 0, fixed: [["live", "CUSE HACKER"]], short: "", plan: "CUSE HACKER 2ND RELEASE EVENT 공연", tip: "" },
-      { d: 29, w: "일", star: 0, fixed: [["live", "letter"]], short: "", plan: "letter 공연", tip: "" },
+      { d: 29, w: "일", star: 0, fixed: [["live", "letter"]], short: "", plan: "letter 공연", tip: "", extra: ["프리즘에 짐 맡기기"] },
       { d: 30, w: "월", star: 0, fixed: [["group", "제주도 출국"]], short: "", plan: "제주도 출국", tip: "", extra: ["특전권 주문", "티셔츠 발주", "11월 주최 메아테 정산", "11/24 수익 정리·공금 입금", "수익·지출 시트 정리"] },
     ],
   },
