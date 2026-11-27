@@ -9,12 +9,52 @@
   var KEY_CHECKS = "wyn.checks.v1";
   var KEY_SETLISTS = "wyn.setlists.v1";
   var KEY_LEGEND = "wyn.legendHidden.v1";
+  var KEY_SOMEDAY = "wyn.someday.v1";
+  var KEY_SOMEDAY_OPEN = "wyn.somedayOpen.v1";
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   var checks = load(KEY_CHECKS);
   var setlists = load(KEY_SETLISTS);
   var legendHidden = load(KEY_LEGEND);
   try { localStorage.removeItem("wyn.hidden.v1"); } catch (e) {}
+
+  function defaultSomedayItems() {
+    return (D.someday || []).map(function (label, i) {
+      return { id: "seed-" + i, label: label, done: !!checks["someday:" + label] };
+    });
+  }
+  function loadSomedayItems() {
+    try {
+      var raw = localStorage.getItem(KEY_SOMEDAY);
+      if (raw != null) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) return parsed.items;
+      }
+    } catch (e) {}
+    var seeded = defaultSomedayItems();
+    save(KEY_SOMEDAY, { items: seeded });
+    return seeded;
+  }
+  function saveSomedayItems() { save(KEY_SOMEDAY, { items: somedayItems }); }
+  function loadSomedayOpen() {
+    try {
+      var raw = localStorage.getItem(KEY_SOMEDAY_OPEN);
+      if (raw === "1" || raw === "true") return true;
+      if (raw === "0" || raw === "false") return false;
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (typeof p === "boolean") return p;
+        if (p && typeof p.open === "boolean") return p.open;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function saveSomedayOpen() {
+    try { localStorage.setItem(KEY_SOMEDAY_OPEN, somedayOpen ? "1" : "0"); } catch (e) {}
+  }
+  var somedayItems = loadSomedayItems();
+  var somedayOpen = loadSomedayOpen();
+  var somedayDraft = "";
 
   // 화면 상태 (저장 안 함)
   var weekSel = {};
@@ -170,7 +210,7 @@
 
   // ---------- 달력 ----------
   function chip(kind, text) {
-    var c = el("div", "chip" + (kind === "live" ? " live" : ""));
+    var c = el("div", "chip" + (kind === "live" ? " live" : "") + (isKindHidden(kind) ? " blur" : ""));
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
     var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
@@ -229,12 +269,12 @@
         num.appendChild(el("span", null, String(c.d)));
         inner.appendChild(num);
         order(c.fixed).forEach(function (e) {
-          if (!isKindHidden(e[0])) inner.appendChild(chip(e[0], evLabel(e)));
+          inner.appendChild(chip(e[0], evLabel(e)));
         });
-        if (/중국어/.test(c.plan) && !/중국어/.test(c.short) && !isKindHidden("study")) inner.appendChild(chip("study", "중국어 공부"));
+        if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) inner.appendChild(chip("study", "중국어 공부"));
         if (c.short) {
           var sk = /운전|연수|중국어/.test(c.short) ? "study" : "me";
-          if (!isKindHidden(sk)) inner.appendChild(chip(sk, c.short));
+          inner.appendChild(chip(sk, c.short));
         }
         cell.appendChild(inner);
       }
@@ -451,23 +491,106 @@
     if (old) root.replaceChild(fresh, old); else root.appendChild(fresh);
   }
 
-  function renderSomeday() {
-    var wrap = el("section", "sub someday");
-    wrap.appendChild(el("h3", null, "언젠가 할 일"));
-    (D.someday || []).forEach(function (label) {
-      wrap.appendChild(tickItem("someday:" + label, label));
+  function somedayTick(it) {
+    var row = el("div", "tick");
+    row.setAttribute("role", "checkbox");
+    row.tabIndex = 0;
+    var box = el("span", "box");
+    var lbl = el("span", "lbl", it.label);
+    row.appendChild(box);
+    row.appendChild(lbl);
+    function paint() {
+      row.classList.toggle("checked", !!it.done);
+      row.setAttribute("aria-checked", it.done ? "true" : "false");
+      box.innerHTML = it.done ? CHECK_SVG : "";
+    }
+    function toggle() {
+      it.done = !it.done;
+      saveSomedayItems();
+      renderSomeday();
+    }
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
-    return wrap;
+    paint();
+    return row;
+  }
+
+  function addSomeday() {
+    var label = (somedayDraft || "").trim();
+    if (!label) return;
+    somedayItems.push({ id: "c" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), label: label, done: false });
+    somedayDraft = "";
+    saveSomedayItems();
+    renderSomeday();
+    var inp = document.querySelector("#someday .someday-add input");
+    if (inp) inp.focus();
+  }
+
+  function renderSomeday() {
+    var host = document.getElementById("someday");
+    if (!host) return;
+    host.innerHTML = "";
+    var memo = el("div", "someday-memo");
+    var head = el("button", "someday-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", somedayOpen ? "true" : "false");
+    var n = somedayItems.filter(function (x) { return !x.done; }).length;
+    head.appendChild(el("span", "someday-caret", somedayOpen ? "▾" : "▸"));
+    head.appendChild(document.createTextNode("언젠가 할 일 " + n));
+    head.addEventListener("click", function () {
+      somedayOpen = !somedayOpen;
+      saveSomedayOpen();
+      renderSomeday();
+    });
+    memo.appendChild(head);
+    if (somedayOpen) {
+      var body = el("div", "someday-body");
+      somedayItems.forEach(function (it) {
+        var row = el("div", "someday-row");
+        row.appendChild(somedayTick(it));
+        var del = el("button", "someday-del", "×");
+        del.type = "button";
+        del.setAttribute("aria-label", it.label + " 삭제");
+        del.addEventListener("click", function (e) {
+          e.stopPropagation();
+          somedayItems = somedayItems.filter(function (x) { return x.id !== it.id; });
+          saveSomedayItems();
+          renderSomeday();
+        });
+        row.appendChild(del);
+        body.appendChild(row);
+      });
+      var addRow = el("div", "someday-add");
+      var input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "할 일 추가";
+      input.value = somedayDraft;
+      input.setAttribute("aria-label", "할 일 추가");
+      input.addEventListener("input", function () { somedayDraft = input.value; });
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); addSomeday(); }
+      });
+      var addBtn = el("button", null, "추가");
+      addBtn.type = "button";
+      addBtn.addEventListener("click", addSomeday);
+      addRow.appendChild(input);
+      addRow.appendChild(addBtn);
+      body.appendChild(addRow);
+      memo.appendChild(body);
+    }
+    host.appendChild(memo);
   }
 
   function renderAll() {
     renderDday();
+    renderSomeday();
     var root = document.getElementById("months");
     root.innerHTML = "";
     root.appendChild(renderMonthNav());
     var m = D.months.find(function (x) { return x.key === monthSel; }) || D.months[0];
     root.appendChild(renderMonth(m));
-    root.appendChild(renderSomeday());
   }
 
   renderAll();

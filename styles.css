@@ -27,7 +27,7 @@ button { font-family: inherit; }
   padding: calc(16px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));
 }
 .page-title { font-size: 24px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.3px; }
-.dday { font-size: 12px; line-height: 16px; color: var(--text-secondary); margin-bottom: 12px; }
+.dday { font-size: 12px; line-height: 16px; color: var(--text-secondary); margin-bottom: 8px; }
 
 /* 섹션 */
 .month-nav { margin: 4px 0 8px; }
@@ -68,8 +68,79 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .chip { border-radius: 3px; padding: 1px 2px; font-size: 6px; line-height: 8px; margin-top: 2px; letter-spacing: -0.5px; text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-text-size-adjust: none; }
 .chip.live { border: 1px solid #BBBBBB; white-space: nowrap; overflow-wrap: normal; }
 .chip .chip-time { margin-top: 2px; }
+.chip.blur { filter: blur(3px); -webkit-filter: blur(3px); user-select: none; }
 
-.someday { border-top: 1px solid var(--border-default); padding-top: 8px; margin-top: 8px; }
+/* 언젠가 할 일 — 맨 위 접이식 메모장 */
+.someday-memo {
+  margin: 0 0 12px;
+  background: #FBF6ED;
+  border: 1px solid #E6D9C6;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(80, 60, 30, 0.08);
+  overflow: hidden;
+  color: #2C241C;
+}
+.someday-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #3A2F24;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.someday-caret { display: inline-block; width: 1em; flex-shrink: 0; font-size: 12px; line-height: 20px; }
+.someday-body { padding: 2px 12px 12px; border-top: 1px dashed #E2D6C4; }
+.someday-row { display: flex; align-items: flex-start; gap: 4px; }
+.someday-row .tick { flex: 1; min-width: 0; color: #2C241C; }
+.someday-row .tick.checked { color: #8A7A6A; }
+.someday-row .tick .box { background: #FFFDF8; border-color: #C9B89A; }
+.someday-row .tick.checked .box { background: #3A2F24; border-color: #3A2F24; color: #FFFDF8; }
+.someday-del {
+  border: 0;
+  background: transparent;
+  color: #8A7A6A;
+  font-size: 16px;
+  line-height: 20px;
+  padding: 6px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.someday-add { display: flex; gap: 6px; margin-top: 8px; }
+.someday-add input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #E2D6C4;
+  background: #FFFDF8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #2C241C;
+}
+.someday-add input:focus { outline: 2px solid #C9B89A; outline-offset: 1px; }
+.someday-add button {
+  flex-shrink: 0;
+  border: 1px solid #D4C4A8;
+  background: #F3E8D4;
+  color: #3A2F24;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* 체크리스트 */
 .checklist { margin-top: 16px; }
