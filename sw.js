@@ -1,6 +1,6 @@
 // 오프라인용 서비스 워커.
 // 인터넷이 되면 항상 새 파일을 먼저 받아오고(그래서 data.js를 고치면 바로 반영), 안 되면 저장해 둔 파일로 열어.
-const CACHE = "wyn-v5";
+const CACHE = "wyn-v6";
 const FILES = [
   "./",
   "./index.html",
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-store" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
