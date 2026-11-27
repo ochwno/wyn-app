@@ -30,7 +30,7 @@
   function monthParts(key) { return key.split("-").map(function (s) { return parseInt(s, 10); }); }
   function liveName(mo, d) { var n = D.liveNames[mo + "/" + d]; return n != null ? n : "공연명"; }
   function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
-  function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "그룹 연습"); }
+  function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습"); }
   function isLive(e) { return e[0] === "live"; }
 
   function defaultDay(m) {
@@ -81,7 +81,7 @@
     if (day.w === "수" || day.w === "토") items.push({ id: "care", label: "관리의 날(헤어팩, 바디 스크럽)", cat: "me" });
     var lives = day.fixed.filter(isLive);
     order(day.fixed).forEach(function (e, i) {
-      var label = e[0] === "live" ? (lives.length > 1 ? "solanin live (" + e[1] + ")" : "solanin live") : e[1].replace("그룹연습", "그룹 연습");
+      var label = e[0] === "live" ? (lives.length > 1 ? "solanin live (" + e[1] + ")" : "solanin live") : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
       items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: e[0] === "me" ? "me" : "work" });
     });
     if (lives.length) {
