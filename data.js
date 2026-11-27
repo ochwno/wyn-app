@@ -23,8 +23,8 @@ window.WYN_DATA = {
     live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live" },
     group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습" },
     unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습" },
-    me: { bg: "#F39C4A", fg: "#111111", name: "개인 일정" },
-    study: { bg: "#F5C518", fg: "#111111", name: "자기계발" },
+    me: { bg: "#F8C8D4", fg: "#111111", name: "개인 일정" },
+    study: { bg: "#FBE38A", fg: "#111111", name: "자기계발" },
   },
 
   // 라이브 공연명 ("월/일": "공연명"). 없으면 "공연명"으로 표시돼.

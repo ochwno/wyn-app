@@ -146,7 +146,8 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .checklist { margin-top: 16px; }
 .cl-date { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
 .cl-group { margin-top: 8px; }
-.cl-title { font-size: 14px; color: var(--text-secondary); margin-bottom: 2px; }
+.cl-title { display: flex; align-items: center; gap: 4px; width: 100%; font-family: inherit; font-size: 14px; line-height: 20px; color: var(--text-secondary); margin-bottom: 2px; padding: 4px 0; border: 0; background: transparent; text-align: left; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.cl-caret { display: inline-block; width: 1em; flex-shrink: 0; font-size: 12px; line-height: 20px; }
 .tick { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; padding: 6px 0; font-size: 14px; line-height: 20px; color: var(--text-primary); -webkit-tap-highlight-color: transparent; user-select: none; }
 .tick .box { width: 18px; height: 18px; margin-top: 1px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-base); color: var(--on-primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .tick.checked { color: var(--text-tertiary); }

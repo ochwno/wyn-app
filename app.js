@@ -11,11 +11,13 @@
   var KEY_LEGEND = "wyn.legendHidden.v1";
   var KEY_SOMEDAY = "wyn.someday.v1";
   var KEY_SOMEDAY_OPEN = "wyn.somedayOpen.v1";
+  var KEY_CL_FOLD = "wyn.clFold.v1";
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   var checks = load(KEY_CHECKS);
   var setlists = load(KEY_SETLISTS);
   var legendHidden = load(KEY_LEGEND);
+  var clFold = load(KEY_CL_FOLD);
   try { localStorage.removeItem("wyn.hidden.v1"); } catch (e) {}
 
   function defaultSomedayItems() {
@@ -142,7 +144,8 @@
     if (day.w === "수" || day.w === "토") items.push({ id: "care", label: "관리의 날(헤어팩, 바디 스크럽)", cat: "me" });
     var lives = day.fixed.filter(isLive);
     order(day.fixed).forEach(function (e, i) {
-      var label = e[0] === "live" ? (lives.length > 1 ? "solanin live (" + e[1] + ")" : "solanin live") : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
+      if (e[0] === "live") return;
+      var label = e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
       items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: e[0] === "me" ? "me" : "work" });
     });
     if (lives.length) {
@@ -321,11 +324,27 @@
     wrap.appendChild(el("div", "cl-date", mo + "월 " + day.d + "일 (" + day.w + ")"));
     var items = checklistItems(day);
     [["work", "업무"], ["me", "개인"]].forEach(function (pair) {
+      var cat = pair[0];
+      var group = items.filter(function (it) { return it.cat === cat; });
+      var done = group.filter(function (it) { return !!checks[m.key + "-" + day.d + ":" + it.id]; }).length;
+      var open = !clFold[cat];
       var g = el("div", "cl-group");
-      g.appendChild(el("div", "cl-title", pair[1]));
-      items.filter(function (it) { return it.cat === pair[0]; }).forEach(function (it) {
-        g.appendChild(tickItem(m.key + "-" + day.d + ":" + it.id, it.label));
+      var head = el("button", "cl-title");
+      head.type = "button";
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      head.appendChild(el("span", "cl-caret", open ? "▾" : "▸"));
+      head.appendChild(document.createTextNode(pair[1] + " " + done + "/" + group.length));
+      head.addEventListener("click", function () {
+        if (clFold[cat]) delete clFold[cat]; else clFold[cat] = true;
+        save(KEY_CL_FOLD, clFold);
+        rerender(m.key);
       });
+      g.appendChild(head);
+      if (open) {
+        group.forEach(function (it) {
+          g.appendChild(tickItem(m.key + "-" + day.d + ":" + it.id, it.label));
+        });
+      }
       wrap.appendChild(g);
     });
     return wrap;
