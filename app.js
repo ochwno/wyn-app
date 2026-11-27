@@ -379,13 +379,12 @@
       return [x.d + "일 (" + x.w + ")", x.fixed.length ? order(x.fixed).map(evLabel) : ["비어 있음"], x.plan];
     });
     s2.appendChild(renderWeekTable(rows));
-    det.appendChild(s2);
-
     // 매일 할 일
     var s3 = el("section", "sub");
     s3.appendChild(el("h3", null, "매일 할 일"));
     m.note.split("\n").forEach(function (l) { s3.appendChild(el("p", "text", l)); });
     det.appendChild(s3);
+    det.appendChild(s2);
     return det;
   }
 
