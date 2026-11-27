@@ -30,6 +30,9 @@ button { font-family: inherit; }
 .dday { font-size: 12px; line-height: 16px; color: var(--text-secondary); margin-bottom: 12px; }
 
 /* 섹션 */
+.month-nav { margin: 4px 0 8px; }
+.month { border-top: 1px solid var(--border-default); }
+.month-title { padding: 14px 0 4px; font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
 details.month { border-top: 1px solid var(--border-default); }
 details.month > summary {
   list-style: none; cursor: pointer; padding: 14px 0; font-size: 19px; font-weight: 700;

@@ -33,14 +33,27 @@
   function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습"); }
   function isLive(e) { return e[0] === "live"; }
 
+  function emptyDay(key, d) {
+    var p = monthParts(key);
+    return { d: d, w: WD[new Date(p[0], p[1] - 1, d).getDay()], fixed: [], short: "", plan: "", tip: "", star: 0 };
+  }
+  function getDay(m, d) {
+    return m.days.find(function (x) { return x.d === d; }) || emptyDay(m.key, d);
+  }
   function defaultDay(m) {
     var now = new Date();
     var p = monthParts(m.key);
-    if (now.getFullYear() === p[0] && now.getMonth() + 1 === p[1]) {
-      var d = now.getDate();
-      if (m.days.some(function (x) { return x.d === d; })) return d;
-    }
-    return 1;
+    if (now.getFullYear() === p[0] && now.getMonth() + 1 === p[1]) return now.getDate();
+    return m.days[0] ? m.days[0].d : 1;
+  }
+  function defaultMonthKey() {
+    var now = new Date();
+    var mo = now.getMonth() + 1;
+    var key = now.getFullYear() + "-" + (mo < 10 ? "0" : "") + mo;
+    if (D.months.some(function (m) { return m.key === key; })) return key;
+    var sorted = D.months.slice().sort(function (a, b) { return a.key.localeCompare(b.key); });
+    var past = sorted.filter(function (m) { return m.key <= key; });
+    return past.length ? past[past.length - 1].key : sorted[0].key;
   }
 
   function nextLiveAfter(monthKey, dayNum) {
@@ -175,9 +188,10 @@
 
     var p = monthParts(m.key);
     var first = new Date(p[0], p[1] - 1, 1).getDay();
+    var last = new Date(p[0], p[1], 0).getDate();
     var cells = [];
     for (var i = 0; i < first; i++) cells.push(null);
-    m.days.forEach(function (x) { cells.push(x); });
+    for (var d = 1; d <= last; d++) cells.push(getDay(m, d));
     while (cells.length % 7 !== 0) cells.push(null);
 
     var grid = el("div", "cal");
@@ -332,17 +346,30 @@
   }
 
   // ---------- 한 달 섹션 ----------
-  var openState = {};
+  var monthSel = defaultMonthKey();
 
-  function renderMonth(m, i) {
-    var det = el("details", "month");
+  function renderMonthNav() {
+    var nav = el("div", "seg month-nav");
+    nav.setAttribute("role", "tablist");
+    var months = D.months.slice().sort(function (a, b) { return a.key.localeCompare(b.key); });
+    months.forEach(function (m) {
+      var b = el("button", m.key === monthSel ? "on" : "", m.label);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", m.key === monthSel ? "true" : "false");
+      b.addEventListener("click", function () { monthSel = m.key; renderAll(); });
+      nav.appendChild(b);
+    });
+    return nav;
+  }
+
+  function renderMonth(m) {
+    var det = el("div", "month");
     det.dataset.key = m.key;
-    det.open = openState[m.key] != null ? openState[m.key] : i === 0;
-    det.addEventListener("toggle", function () { openState[m.key] = det.open; });
-    det.appendChild(el("summary", null, m.label));
+    det.appendChild(el("h2", "month-title", m.label));
 
     var selected = selDay[m.key] != null ? selDay[m.key] : defaultDay(m);
-    var day = m.days.find(function (x) { return x.d === selected; }) || m.days[0];
+    var day = getDay(m, selected);
     var templates = reviewTemplates(m, day);
 
     // 달력 + 그날 체크리스트
@@ -393,10 +420,11 @@
   }
 
   function rerender(key) {
+    if (key) monthSel = key;
     var root = document.getElementById("months");
-    var idx = D.months.findIndex(function (m) { return m.key === key; });
-    var old = root.querySelector('details.month[data-key="' + key + '"]');
-    var fresh = renderMonth(D.months[idx], idx);
+    var m = D.months.find(function (x) { return x.key === monthSel; }) || D.months[0];
+    var old = root.querySelector(".month");
+    var fresh = renderMonth(m);
     if (old) root.replaceChild(fresh, old); else root.appendChild(fresh);
   }
 
@@ -404,7 +432,9 @@
     renderDday();
     var root = document.getElementById("months");
     root.innerHTML = "";
-    D.months.forEach(function (m, i) { root.appendChild(renderMonth(m, i)); });
+    root.appendChild(renderMonthNav());
+    var m = D.months.find(function (x) { return x.key === monthSel; }) || D.months[0];
+    root.appendChild(renderMonth(m));
   }
 
   renderAll();

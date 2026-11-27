@@ -3,7 +3,7 @@
 //
 // 일정 종류(kind): "live" = solanin live, "unit" = 유닛 연습, "group" = solanin 연습,
 //                  "me" = 개인 일정, "study" = 자기계발
-// 새 달은 months 배열 맨 앞에 추가하면 화면 맨 위에 쌓여.
+// 새 달은 months 배열에 추가하면 위쪽 달 전환에 나타난다.
 
 window.WYN_DATA = {
   // 「終わり」 D-day 기준일
@@ -19,6 +19,8 @@ window.WYN_DATA = {
 
   // 라이브 공연명 ("월/일": "공연명"). 없으면 "공연명"으로 표시돼.
   liveNames: {
+    "11/28": "CUSE HACKER 2ND RELEASE EVENT",
+    "11/29": "letter",
     "12/1": "큐피드 주의보",
     "12/6": "solanin Release Event: Haze",
     "12/8": "주최 라이브",
@@ -68,10 +70,10 @@ window.WYN_DATA = {
       { title: "30일 (수)", detail: "운전, 논쟁, 과음 피하기" },
     ],
     days: [
-      { d: 1, w: "화", star: 3, fixed: [["live", "아이슈 리리"]], short: "소품 목록", plan: "오전 중국어, 낮에 옷 콘텐츠 소품 목록 적기", tip: "충동 구매 조심, 남자친구한테 서운한 말은 하루 미루기" },
+      { d: 1, w: "화", star: 3, fixed: [["live", "아이슈 리리"], ["group", "제주도 귀국 (오전)"]], short: "소품 목록", plan: "오전 중국어, 낮에 옷 콘텐츠 소품 목록 적기", tip: "충동 구매 조심, 남자친구한테 서운한 말은 하루 미루기" },
       { d: 2, w: "수", star: 2, fixed: [["group", "14:00~18:00 solanin 연습"], ["group", "19:00~21:00 아샤 촬영"]], short: "", plan: "오전 가벼운 홈트, 연습과 촬영만 소화하기", tip: "이사 문의, 계약, 깊은 대화 피하기" },
       { d: 3, w: "목", star: 4, fixed: [], short: "인스타 콘셉트", plan: "오전 인스타 콘셉트 정하기, 오후 운전 필기 공부, 저녁 중국어 단어 외우기", tip: "갑작스러운 결정과 말다툼 피하기" },
-      { d: 4, w: "금", star: 5, luck: "good", fixed: [["unit", "19:00~22:00 제로"]], short: "체험단 신청", plan: "오전 체험단 신청, 낮에 부업 아이디어 적어 두고 19시 생탄 가기", tip: "말투만 부드럽게" },
+      { d: 4, w: "금", star: 5, luck: "good", fixed: [["unit", "17:30~19:00 리코"], ["unit", "19:00~22:00 제로"]], short: "체험단 신청", plan: "오전 체험단 신청, 낮에 부업 아이디어 적어 두고 19시 생탄 가기", tip: "말투만 부드럽게" },
       { d: 5, w: "토", star: 4, fixed: [["live", "하챠시테 리리"]], short: "운전 필기", plan: "오전 운전 필기 공부, 공연 전 방 정리", tip: "서두르지 말고 천천히 확인하기" },
       { d: 6, w: "일", star: 2, luck: "bad", fixed: [["live", "리리이베"]], short: "", plan: "공연은 대중교통으로 가고, 집에선 스킨케어만 하고 쉬기", tip: "운전, 장거리 이동, 계약, 큰 말다툼 꼭 피하기" },
       { d: 7, w: "월", star: 3, fixed: [["unit", "16:00~19:00 리유"], ["unit", "19:00~21:00 리코"]], short: "콘텐츠 달력", plan: "오전에 12월 콘텐츠 달력 짜기", tip: "낮 12시 이후엔 말이 세질 수 있으니 중요한 대화는 짧게" },
@@ -99,6 +101,22 @@ window.WYN_DATA = {
       { d: 29, w: "화", star: 3, fixed: [["group", "14:00~17:00 solanin 연습"]], short: "영상 편집", plan: "오전 28일 영상 편집, 연습 후 중국어 복습", tip: "올리기 전에 글 톤 한 번 더 확인" },
       { d: 30, w: "수", star: 2, luck: "bad", fixed: [], short: "집 정리", plan: "집에서 스킨케어하고 가벼운 정리만, 약속은 줄이기", tip: "운전, 연말 모임 논쟁, 과음 피하기" },
       { d: 31, w: "목", star: 2, fixed: [["live", "이수 주최"]], short: "새해 목표", plan: "공연 전 집에서 한 해 짧게 정리하고 새해 목표 적기", tip: "과한 술과 소비, 무거운 대화 피하기" },
+    ],
+  },
+  {
+    key: "2026-11",
+    label: "2026년 11월",
+    summary: "28·29일 라이브, 30일 제주 출국.",
+    note: "매일: 씻기, 집이 정돈돼 있는지 확인하고 청소하기, 홈트 30분\n월요일: 네일 관리\n수요일, 토요일: 관리의 날(헤어팩, 바디 스크럽)",
+    weeks: [
+      { value: "wend", label: "11월 말", from: 28, to: 30, goal: "28·29일 공연 소화하고 30일 제주 출국" },
+    ],
+    good: [],
+    bad: [],
+    days: [
+      { d: 28, w: "토", star: 0, fixed: [["live", "CUSE HACKER"]], short: "", plan: "CUSE HACKER 2ND RELEASE EVENT 공연", tip: "" },
+      { d: 29, w: "일", star: 0, fixed: [["live", "letter"]], short: "", plan: "letter 공연", tip: "" },
+      { d: 30, w: "월", star: 0, fixed: [["group", "제주도 출국"]], short: "", plan: "제주도 출국", tip: "" },
     ],
   },
 ],
