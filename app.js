@@ -345,9 +345,8 @@
     var day = m.days.find(function (x) { return x.d === selected; }) || m.days[0];
     var templates = reviewTemplates(m, day);
 
-    // 한 달 달력
+    // 달력 + 그날 체크리스트
     var s1 = el("section", "sub");
-    s1.appendChild(el("h3", null, "한 달 달력"));
     s1.appendChild(renderCalendar(m, day.d, function (d) { selDay[m.key] = d; rerender(m.key); }));
     s1.appendChild(renderChecklist(m, day));
     if (templates.length) {
