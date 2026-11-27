@@ -216,6 +216,7 @@
     var c = el("div", "chip" + (kind === "live" ? " live" : "") + (isKindHidden(kind) ? " blur" : ""));
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
+    if (COLORS[kind].border) c.style.border = "1px solid " + COLORS[kind].border;
     var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
     if (r) {
       var inner = el("div");
@@ -240,6 +241,7 @@
       it.setAttribute("aria-label", COLORS[k].name + (hid ? " 가림" : ""));
       var sw = el("span", "legend-swatch");
       sw.style.background = COLORS[k].bg;
+      if (COLORS[k].border) sw.style.borderColor = COLORS[k].border;
       it.appendChild(sw);
       it.appendChild(document.createTextNode(COLORS[k].name));
       it.addEventListener("click", function () { toggleKind(k); rerender(m.key); });

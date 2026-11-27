@@ -23,7 +23,7 @@ window.WYN_DATA = {
     live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live" },
     group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습" },
     unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습" },
-    me: { bg: "#F8C8D4", fg: "#111111", name: "개인 일정" },
+    me: { bg: "#FDE6EC", fg: "#111111", name: "개인 일정", border: "#F5CCD8" },
     study: { bg: "#FBE38A", fg: "#111111", name: "자기계발" },
   },
 
