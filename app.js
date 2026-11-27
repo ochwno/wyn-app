@@ -101,7 +101,12 @@
       items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
       items.push({ id: "pay-member", label: "멤버 정산", cat: "work" });
       items.push({ id: "pay-staff", label: "스태프 정산", cat: "work" });
-      items.push({ id: "sheet", label: "소비·지출 시트 정리", cat: "work" });
+      items.push({ id: "sheet", label: "수익·지출 시트 정리", cat: "work" });
+    }
+    if (day.extra) {
+      day.extra.forEach(function (label) {
+        items.push({ id: "extra-" + label, label: label, cat: "work" });
+      });
     }
     if (day.short) items.push({ id: "short-" + day.short, label: day.short, cat: "me" });
     return items;
