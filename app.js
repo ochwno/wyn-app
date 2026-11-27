@@ -82,7 +82,20 @@
   function monthParts(key) { return key.split("-").map(function (s) { return parseInt(s, 10); }); }
   function liveName(mo, d) { var n = D.liveNames[mo + "/" + d]; return n != null ? n : "공연명"; }
   function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
-  function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습"); }
+  function evLabel(e) {
+    if (e[0] === "live") return "solanin live";
+    var s0 = e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
+    if (e[0] === "unit") {
+      var ur = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?|시간 미정)\s+(.*)$/.exec(s0);
+      if (ur) {
+        var name = ur[2];
+        if (name && !/생탄 연습/.test(name)) name += " 생탄 연습";
+        return ur[1] + " " + name;
+      }
+      if (s0 && !/생탄 연습/.test(s0)) return s0 + " 생탄 연습";
+    }
+    return s0;
+  }
   function isLive(e) { return e[0] === "live"; }
   function isKindHidden(kind) { return !!legendHidden[kind]; }
   function toggleKind(kind) {
@@ -152,8 +165,7 @@
     var lives = day.fixed.filter(isLive);
     order(day.fixed).forEach(function (e, i) {
       if (e[0] === "live") return;
-      var label = e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
-      items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: (e[0] === "me" || e[0] === "appt") ? "me" : "work" });
+      items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: evLabel(e), cat: (e[0] === "me" || e[0] === "appt") ? "me" : "work" });
     });
     if (lives.length) {
       items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
@@ -166,7 +178,7 @@
         items.push({ id: "extra-" + label, label: label, cat: "work" });
       });
     }
-    if (day.short) items.push({ id: "short-" + day.short, label: day.short, cat: "me" });
+    if (day.short) items.push({ id: "short-" + day.short, label: day.short, cat: "study" });
     return items;
   }
 
@@ -284,10 +296,7 @@
           inner.appendChild(chip(e[0], evLabel(e)));
         });
         if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) inner.appendChild(chip("study", "중국어 공부"));
-        if (c.short) {
-          var sk = /운전|연수|중국어/.test(c.short) ? "study" : "me";
-          inner.appendChild(chip(sk, c.short));
-        }
+        if (c.short) inner.appendChild(chip("study", c.short));
         cell.appendChild(inner);
       }
       grid.appendChild(cell);
@@ -332,7 +341,7 @@
     var wrap = el("div", "checklist");
     wrap.appendChild(el("div", "cl-date", mo + "월 " + day.d + "일 (" + day.w + ")"));
     var items = checklistItems(day);
-    [["work", "업무"], ["me", "개인"]].forEach(function (pair) {
+    [["work", "업무"], ["me", "개인"], ["study", "자기계발"]].forEach(function (pair) {
       var cat = pair[0];
       var group = items.filter(function (it) { return it.cat === cat; });
       var done = group.filter(function (it) { return !!checks[m.key + "-" + day.d + ":" + it.id]; }).length;
