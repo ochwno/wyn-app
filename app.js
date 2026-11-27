@@ -84,7 +84,12 @@
       var label = e[0] === "live" ? (lives.length > 1 ? "solanin live (" + e[1] + ")" : "solanin live") : e[1].replace("그룹연습", "그룹 연습");
       items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: e[0] === "me" ? "me" : "work" });
     });
-    if (lives.length) items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
+    if (lives.length) {
+      items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
+      items.push({ id: "pay-member", label: "멤버 정산", cat: "work" });
+      items.push({ id: "pay-staff", label: "스태프 정산", cat: "work" });
+      items.push({ id: "sheet", label: "소비·지출 시트 정리", cat: "work" });
+    }
     if (day.short) items.push({ id: "short-" + day.short, label: day.short, cat: "me" });
     return items;
   }
