@@ -8,10 +8,12 @@
   // ---------- 저장 (localStorage) ----------
   var KEY_CHECKS = "wyn.checks.v1";
   var KEY_SETLISTS = "wyn.setlists.v1";
+  var KEY_HIDDEN = "wyn.hidden.v1";
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   var checks = load(KEY_CHECKS);
   var setlists = load(KEY_SETLISTS);
+  var hidden = load(KEY_HIDDEN);
 
   // 화면 상태 (저장 안 함)
   var weekSel = {};
@@ -32,6 +34,12 @@
   function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
   function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습"); }
   function isLive(e) { return e[0] === "live"; }
+  function hideLabel(e) { return e[0] === "live" ? "solanin live:" + e[1] : evLabel(e); }
+  function hideKey(monthKey, d, label) { return monthKey + "-" + d + ":" + label; }
+  function toggleHidden(key) {
+    if (hidden[key]) delete hidden[key]; else hidden[key] = true;
+    save(KEY_HIDDEN, hidden);
+  }
 
   function emptyDay(key, d) {
     var p = monthParts(key);
@@ -161,18 +169,29 @@
   }
 
   // ---------- 달력 ----------
-  function chip(kind, text) {
-    var c = el("div", "chip" + (kind === "live" ? " live" : ""));
+  function chip(kind, text, opts) {
+    var hid = !!(opts && opts.hidden);
+    var c = el("div", "chip" + (kind === "live" ? " live" : "") + (hid ? " hid" : ""));
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
     var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
+    var body = el("div", "chip-body");
     if (r) {
-      var inner = el("div");
-      inner.appendChild(el("div", null, r[2]));
-      inner.appendChild(el("div", "chip-time", r[1]));
-      c.appendChild(inner);
+      body.appendChild(el("div", null, r[2]));
+      body.appendChild(el("div", "chip-time", r[1]));
     } else {
-      c.textContent = text;
+      body.textContent = text;
+    }
+    c.appendChild(body);
+    if (hid) c.appendChild(el("div", "chip-hid-tag", "가림"));
+    if (opts && opts.onToggle) {
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-pressed", hid ? "true" : "false");
+      c.setAttribute("aria-label", text + (hid ? " 가림" : ""));
+      c.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        opts.onToggle();
+      });
     }
     return c;
   }
@@ -215,9 +234,16 @@
         var num = el("div", "cal-num" + (col === 0 ? " sun" : col === 6 ? " sat" : ""));
         num.appendChild(el("span", null, String(c.d)));
         inner.appendChild(num);
-        order(c.fixed).forEach(function (e) { inner.appendChild(chip(e[0], evLabel(e))); });
-        if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) inner.appendChild(chip("study", "중국어 공부"));
-        if (c.short) inner.appendChild(chip(/운전|연수|중국어/.test(c.short) ? "study" : "me", c.short));
+        function addChip(kind, text, label) {
+          var key = hideKey(m.key, c.d, label);
+          inner.appendChild(chip(kind, text, {
+            hidden: !!hidden[key],
+            onToggle: function () { toggleHidden(key); rerender(m.key); }
+          }));
+        }
+        order(c.fixed).forEach(function (e) { addChip(e[0], evLabel(e), hideLabel(e)); });
+        if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) addChip("study", "중국어 공부", "중국어 공부");
+        if (c.short) addChip(/운전|연수|중국어/.test(c.short) ? "study" : "me", c.short, c.short);
         cell.appendChild(inner);
       }
       grid.appendChild(cell);
