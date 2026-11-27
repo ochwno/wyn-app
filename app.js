@@ -1,0 +1,414 @@
+// wyn 일정 앱 화면 로직. 일정과 곡 목록은 data.js에서만 고치면 돼.
+(function () {
+  "use strict";
+  var D = window.WYN_DATA;
+  var COLORS = D.colors;
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+  // ---------- 저장 (localStorage) ----------
+  var KEY_CHECKS = "wyn.checks.v1";
+  var KEY_SETLISTS = "wyn.setlists.v1";
+  function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  var checks = load(KEY_CHECKS);
+  var setlists = load(KEY_SETLISTS);
+
+  // 화면 상태 (저장 안 함)
+  var weekSel = {};
+  var selDay = {};
+
+  // ---------- 도우미 ----------
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function rank(e) { return e[0] === "live" ? 0 : e[0] === "me" ? 2 : 1; }
+  function tm(e) { var r = /^(\d{1,2}):(\d{2})/.exec(e[1]); return r ? parseInt(r[1], 10) * 60 + parseInt(r[2], 10) : 9999; }
+  function order(xs) { return xs.slice().sort(function (a, b) { return rank(a) - rank(b) || tm(a) - tm(b); }); }
+  function monthParts(key) { return key.split("-").map(function (s) { return parseInt(s, 10); }); }
+  function liveName(mo, d) { var n = D.liveNames[mo + "/" + d]; return n != null ? n : "공연명"; }
+  function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
+  function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "그룹 연습"); }
+  function isLive(e) { return e[0] === "live"; }
+
+  function defaultDay(m) {
+    var now = new Date();
+    var p = monthParts(m.key);
+    if (now.getFullYear() === p[0] && now.getMonth() + 1 === p[1]) {
+      var d = now.getDate();
+      if (m.days.some(function (x) { return x.d === d; })) return d;
+    }
+    return 1;
+  }
+
+  function nextLiveAfter(monthKey, dayNum) {
+    var chrono = D.months.slice().sort(function (a, b) { return a.key.localeCompare(b.key); });
+    for (var i = 0; i < chrono.length; i++) {
+      var m = chrono[i];
+      if (m.key < monthKey) continue;
+      var p = monthParts(m.key);
+      for (var j = 0; j < m.days.length; j++) {
+        var day = m.days[j];
+        if (m.key === monthKey && day.d <= dayNum) continue;
+        if (day.fixed.some(isLive)) return { y: p[0], mo: p[1], d: day.d, w: day.w, name: liveName(p[1], day.d) };
+      }
+    }
+    return null;
+  }
+
+  function reviewTemplates(m, day) {
+    var lives = day.fixed.filter(isLive);
+    if (!lives.length) return [];
+    var p = monthParts(m.key);
+    var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " 「" + liveName(p[1], day.d) + "」";
+    var nxt = nextLiveAfter(m.key, day.d);
+    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " 「" + nxt.name + "」" : "";
+    var body = head + "\n\n후기 내용\n" + (nextLine ? "\n" + nextLine : "");
+    return lives.map(function () { return body; });
+  }
+
+  function checklistItems(day) {
+    var items = [
+      { id: "poster", label: "공식 계정 포스터 업로드", cat: "work" },
+      { id: "dm", label: "공식 DM 확인", cat: "work" },
+      { id: "wash", label: "씻기", cat: "me" },
+      { id: "clean", label: "집 정돈 확인하고 청소하기", cat: "me" },
+      { id: "home", label: "홈트 30분", cat: "me" },
+    ];
+    if (day.w === "월") items.push({ id: "nail", label: "네일 관리", cat: "me" });
+    if (day.w === "수" || day.w === "토") items.push({ id: "care", label: "관리의 날(헤어팩, 바디 스크럽)", cat: "me" });
+    var lives = day.fixed.filter(isLive);
+    order(day.fixed).forEach(function (e, i) {
+      var label = e[0] === "live" ? (lives.length > 1 ? "solanin live (" + e[1] + ")" : "solanin live") : e[1].replace("그룹연습", "그룹 연습");
+      items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: e[0] === "me" ? "me" : "work" });
+    });
+    if (lives.length) items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
+    if (day.short) items.push({ id: "short-" + day.short, label: day.short, cat: "me" });
+    return items;
+  }
+
+  // ---------- 복사 ----------
+  function copyText(text, btn) {
+    function done() {
+      btn.textContent = "복사됨";
+      btn.classList.add("done");
+      setTimeout(function () { btn.textContent = "복사"; btn.classList.remove("done"); }, 1400);
+    }
+    function legacy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    // 아이폰에서도 확실히 되도록 예전 방식을 먼저 쓰고, 안 되면 클립보드 API 사용
+    if (legacy()) { done(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { btn.textContent = "복사 실패"; });
+    } else {
+      btn.textContent = "복사 실패";
+    }
+  }
+  function codeBlock(text) {
+    var wrap = el("div", "code");
+    var pre = el("pre", null, text);
+    var b = el("button", "copy-btn", "복사");
+    b.type = "button";
+    b.addEventListener("click", function () { copyText(text, b); });
+    wrap.appendChild(pre);
+    wrap.appendChild(b);
+    return wrap;
+  }
+
+  // ---------- 「終わり」 D-day ----------
+  function renderDday() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var end = new Date(D.endDate.y, D.endDate.mo - 1, D.endDate.d).getTime();
+    var days = Math.round((end - start) / 86400000);
+    var count = days > 0 ? "D-" + days : days === 0 ? "D-Day" : "D+" + (-days);
+    document.getElementById("dday").textContent = "「終わり」 " + count;
+  }
+
+  // ---------- 달력 ----------
+  function chip(kind, text) {
+    var c = el("div", "chip" + (kind === "live" ? " live" : ""));
+    c.style.background = COLORS[kind].bg;
+    c.style.color = COLORS[kind].fg;
+    var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
+    if (r) {
+      var inner = el("div");
+      inner.appendChild(el("div", null, r[2]));
+      inner.appendChild(el("div", "chip-time", r[1]));
+      c.appendChild(inner);
+    } else {
+      c.textContent = text;
+    }
+    return c;
+  }
+
+  function renderCalendar(m, selected, onSelect) {
+    var box = el("div");
+    box.style.width = "100%";
+    var legend = el("div", "legend");
+    Object.keys(COLORS).forEach(function (k) {
+      var it = el("div", "legend-item");
+      var sw = el("span", "legend-swatch");
+      sw.style.background = COLORS[k].bg;
+      it.appendChild(sw);
+      it.appendChild(document.createTextNode(COLORS[k].name));
+      legend.appendChild(it);
+    });
+    box.appendChild(legend);
+
+    var p = monthParts(m.key);
+    var first = new Date(p[0], p[1] - 1, 1).getDay();
+    var cells = [];
+    for (var i = 0; i < first; i++) cells.push(null);
+    m.days.forEach(function (x) { cells.push(x); });
+    while (cells.length % 7 !== 0) cells.push(null);
+
+    var grid = el("div", "cal");
+    WD.forEach(function (w, i) {
+      grid.appendChild(el("div", "cal-wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""), w));
+    });
+    cells.forEach(function (c, i) {
+      var col = i % 7;
+      var cell = el("div", "cal-cell" + (col === 6 ? " last-col" : "") + (c ? " has-day" : "") + (c && c.d === selected ? " selected" : ""));
+      if (c) {
+        cell.setAttribute("role", "button");
+        cell.setAttribute("aria-label", p[1] + "월 " + c.d + "일 (" + c.w + ")");
+        cell.dataset.day = String(c.d);
+        cell.addEventListener("click", function () { onSelect(c.d); });
+        var inner = el("div");
+        var num = el("div", "cal-num" + (col === 0 ? " sun" : col === 6 ? " sat" : ""));
+        num.appendChild(el("span", null, String(c.d)));
+        inner.appendChild(num);
+        order(c.fixed).forEach(function (e) { inner.appendChild(chip(e[0], evLabel(e))); });
+        if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) inner.appendChild(chip("study", "중국어 공부"));
+        if (c.short) inner.appendChild(chip(/운전|연수|중국어/.test(c.short) ? "study" : "me", c.short));
+        cell.appendChild(inner);
+      }
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+    return box;
+  }
+
+  // ---------- 체크리스트 ----------
+  var CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.2 L5 9 L10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function tickItem(key, label) {
+    var row = el("div", "tick");
+    row.setAttribute("role", "checkbox");
+    row.tabIndex = 0;
+    var box = el("span", "box");
+    var lbl = el("span", "lbl", label);
+    row.appendChild(box);
+    row.appendChild(lbl);
+    function paint() {
+      var on = !!checks[key];
+      row.classList.toggle("checked", on);
+      row.setAttribute("aria-checked", on ? "true" : "false");
+      box.innerHTML = on ? CHECK_SVG : "";
+    }
+    function toggle() {
+      checks[key] = !checks[key];
+      if (!checks[key]) delete checks[key];
+      save(KEY_CHECKS, checks);
+      paint();
+    }
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+    paint();
+    return row;
+  }
+
+  function renderChecklist(m, day) {
+    var mo = monthParts(m.key)[1];
+    var wrap = el("div", "checklist");
+    wrap.appendChild(el("div", "cl-date", mo + "월 " + day.d + "일 (" + day.w + ")"));
+    var items = checklistItems(day);
+    [["work", "업무"], ["me", "개인"]].forEach(function (pair) {
+      var g = el("div", "cl-group");
+      g.appendChild(el("div", "cl-title", pair[1]));
+      items.filter(function (it) { return it.cat === pair[0]; }).forEach(function (it) {
+        g.appendChild(tickItem(m.key + "-" + day.d + ":" + it.id, it.label));
+      });
+      wrap.appendChild(g);
+    });
+    return wrap;
+  }
+
+  // ---------- 세트리스트 ----------
+  function renderSetlist(storeKey, head) {
+    var wrap = el("div", "setlist");
+    var list = Array.isArray(setlists[storeKey]) ? setlists[storeKey].slice() : [];
+    var outSlot = el("div");
+    var pills = [];
+
+    function commit() {
+      if (list.length) setlists[storeKey] = list.slice(); else delete setlists[storeKey];
+      save(KEY_SETLISTS, setlists);
+      paint();
+    }
+    function paint() {
+      pills.forEach(function (p) { p.btn.classList.toggle("on", list.indexOf(p.song) !== -1); });
+      var out = head + "\n\n" + list.map(function (s, i) { return (i + 1) + ". " + s; }).join("\n") + (list.length ? "\n\n" : "") + "#solanin_setlist";
+      outSlot.innerHTML = "";
+      outSlot.appendChild(codeBlock(out));
+    }
+    function pill(label, onClick) {
+      var b = el("button", "pill", label);
+      b.type = "button";
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    [["오리지널곡", D.originals], ["커버곡", D.covers]].forEach(function (grp) {
+      var g = el("div", "set-group");
+      g.appendChild(el("div", "set-title", grp[0]));
+      var row = el("div", "btns");
+      grp[1].forEach(function (song) {
+        var b = pill(song, function () {
+          var idx = list.indexOf(song);
+          if (idx !== -1) list = list.filter(function (x) { return x !== song; }); else list.push(song);
+          commit();
+        });
+        pills.push({ song: song, btn: b });
+        row.appendChild(b);
+      });
+      g.appendChild(row);
+      wrap.appendChild(g);
+    });
+    var actions = el("div", "set-actions");
+    actions.appendChild(pill("하나 지우기", function () { list = list.slice(0, -1); commit(); }));
+    actions.appendChild(pill("처음부터", function () { list = []; commit(); }));
+    wrap.appendChild(actions);
+    wrap.appendChild(outSlot);
+    paint();
+    return wrap;
+  }
+
+  // ---------- 주별 계획 ----------
+  function renderWeekTable(rows) {
+    var wrap = el("div", "week-wrap");
+    var t = el("table", "week");
+    var thead = el("thead");
+    var hr = el("tr");
+    var h1 = el("th", null, "날짜"); h1.style.width = "22%";
+    var h2 = el("th", null, "고정 일정"); h2.style.width = "34%";
+    var h3 = el("th", null, "할 일");
+    hr.appendChild(h1); hr.appendChild(h2); hr.appendChild(h3);
+    thead.appendChild(hr);
+    t.appendChild(thead);
+    var tb = el("tbody");
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, r[0]));
+      var td = el("td");
+      r[1].forEach(function (l) { td.appendChild(el("div", "fx", l)); });
+      tr.appendChild(td);
+      tr.appendChild(el("td", null, r[2]));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    return wrap;
+  }
+
+  // ---------- 한 달 섹션 ----------
+  var openState = {};
+
+  function renderMonth(m, i) {
+    var det = el("details", "month");
+    det.dataset.key = m.key;
+    det.open = openState[m.key] != null ? openState[m.key] : i === 0;
+    det.addEventListener("toggle", function () { openState[m.key] = det.open; });
+    det.appendChild(el("summary", null, m.label));
+
+    var selected = selDay[m.key] != null ? selDay[m.key] : defaultDay(m);
+    var day = m.days.find(function (x) { return x.d === selected; }) || m.days[0];
+    var templates = reviewTemplates(m, day);
+
+    // 한 달 달력
+    var s1 = el("section", "sub");
+    s1.appendChild(el("h3", null, "한 달 달력"));
+    s1.appendChild(renderCalendar(m, day.d, function (d) { selDay[m.key] = d; rerender(m.key); }));
+    s1.appendChild(renderChecklist(m, day));
+    if (templates.length) {
+      s1.appendChild(el("p", "label", "라이브 후기 양식"));
+      templates.forEach(function (s) { s1.appendChild(codeBlock(s)); });
+      s1.appendChild(el("p", "label", "세트리스트 양식"));
+      templates.forEach(function (s, j) {
+        s1.appendChild(renderSetlist(m.key + "-" + day.d + "-set-" + j, s.split("\n")[0]));
+      });
+    }
+    det.appendChild(s1);
+
+    // 주별 계획
+    var sel = weekSel[m.key] != null ? weekSel[m.key] : m.weeks[0].value;
+    var wk = m.weeks.find(function (x) { return x.value === sel; }) || m.weeks[0];
+    var s2 = el("section", "sub");
+    s2.appendChild(el("h3", null, "주별 계획"));
+    var seg = el("div", "seg");
+    seg.setAttribute("role", "tablist");
+    m.weeks.forEach(function (w) {
+      var b = el("button", w.value === wk.value ? "on" : "", w.label);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", w.value === wk.value ? "true" : "false");
+      b.addEventListener("click", function () { weekSel[m.key] = w.value; rerender(m.key); });
+      seg.appendChild(b);
+    });
+    s2.appendChild(seg);
+    var co = el("div", "callout");
+    co.appendChild(el("b", null, "이번 주 목표"));
+    co.appendChild(document.createTextNode(wk.goal));
+    s2.appendChild(co);
+    var rows = m.days.filter(function (x) { return x.d >= wk.from && x.d <= wk.to; }).map(function (x) {
+      return [x.d + "일 (" + x.w + ")", x.fixed.length ? order(x.fixed).map(evLabel) : ["비어 있음"], x.plan];
+    });
+    s2.appendChild(renderWeekTable(rows));
+    det.appendChild(s2);
+
+    // 매일 할 일
+    var s3 = el("section", "sub");
+    s3.appendChild(el("h3", null, "매일 할 일"));
+    m.note.split("\n").forEach(function (l) { s3.appendChild(el("p", "text", l)); });
+    det.appendChild(s3);
+    return det;
+  }
+
+  function rerender(key) {
+    var root = document.getElementById("months");
+    var idx = D.months.findIndex(function (m) { return m.key === key; });
+    var old = root.querySelector('details.month[data-key="' + key + '"]');
+    var fresh = renderMonth(D.months[idx], idx);
+    if (old) root.replaceChild(fresh, old); else root.appendChild(fresh);
+  }
+
+  function renderAll() {
+    renderDday();
+    var root = document.getElementById("months");
+    root.innerHTML = "";
+    D.months.forEach(function (m, i) { root.appendChild(renderMonth(m, i)); });
+  }
+
+  renderAll();
+  // 자정이 지나면 D-day와 오늘 날짜 갱신
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) renderDday(); });
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
