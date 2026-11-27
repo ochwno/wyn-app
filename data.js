@@ -21,9 +21,9 @@ window.WYN_DATA = {
 
   colors: {
     live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live" },
-    unit: { bg: "#3E86C6", fg: "#FFFFFF", name: "유닛 연습" },
     group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습" },
-    me: { bg: "#2E9E5B", fg: "#FFFFFF", name: "개인 일정" },
+    unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습" },
+    me: { bg: "#F39C4A", fg: "#111111", name: "개인 일정" },
     study: { bg: "#F5C518", fg: "#111111", name: "자기계발" },
   },
 
