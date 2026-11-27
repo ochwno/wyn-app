@@ -50,8 +50,9 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .text { margin: 0 0 6px; font-size: 15px; }
 
 /* 범례 */
-.legend { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.legend-item { display: flex; align-items: center; gap: 2px; font-size: 10px; line-height: 12px; color: var(--text-secondary); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-bottom: 8px; overflow: visible; -webkit-text-size-adjust: 100%; }
+.legend-item { display: flex; align-items: center; gap: 2px; font-size: 9px; line-height: 11px; color: var(--text-secondary); white-space: nowrap; flex: 0 0 auto; overflow: visible; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.legend-item.hid { opacity: 0.4; text-decoration: line-through; }
 .legend-swatch { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--border-default); display: inline-block; flex-shrink: 0; }
 
 /* 달력 */
@@ -64,13 +65,11 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .cal-cell.selected { box-shadow: inset 0 0 0 2px #888888; }
 .cal-num { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.4; color: #111111; }
 .cal-num.sun { color: #D93636; } .cal-num.sat { color: #2F6FD0; }
-.chip { border-radius: 3px; padding: 1px 2px; font-size: 6px; line-height: 8px; margin-top: 2px; letter-spacing: -0.5px; text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-text-size-adjust: none; cursor: pointer; user-select: none; }
+.chip { border-radius: 3px; padding: 1px 2px; font-size: 6px; line-height: 8px; margin-top: 2px; letter-spacing: -0.5px; text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-text-size-adjust: none; }
 .chip.live { border: 1px solid #BBBBBB; white-space: nowrap; overflow-wrap: normal; }
 .chip .chip-time { margin-top: 2px; }
-.chip.hid { opacity: 0.35; }
-.chip.hid .chip-body { text-decoration: line-through; }
-.chip.hid.live { white-space: normal; }
-.chip-hid-tag { margin-top: 1px; font-size: 6px; line-height: 8px; letter-spacing: -0.3px; text-decoration: none; }
+
+.someday { border-top: 1px solid var(--border-default); padding-top: 8px; margin-top: 8px; }
 
 /* 체크리스트 */
 .checklist { margin-top: 16px; }

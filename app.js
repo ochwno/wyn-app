@@ -8,12 +8,13 @@
   // ---------- 저장 (localStorage) ----------
   var KEY_CHECKS = "wyn.checks.v1";
   var KEY_SETLISTS = "wyn.setlists.v1";
-  var KEY_HIDDEN = "wyn.hidden.v1";
+  var KEY_LEGEND = "wyn.legendHidden.v1";
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   var checks = load(KEY_CHECKS);
   var setlists = load(KEY_SETLISTS);
-  var hidden = load(KEY_HIDDEN);
+  var legendHidden = load(KEY_LEGEND);
+  try { localStorage.removeItem("wyn.hidden.v1"); } catch (e) {}
 
   // 화면 상태 (저장 안 함)
   var weekSel = {};
@@ -34,11 +35,10 @@
   function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
   function evLabel(e) { return e[0] === "live" ? "solanin live" : e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습"); }
   function isLive(e) { return e[0] === "live"; }
-  function hideLabel(e) { return e[0] === "live" ? "solanin live:" + e[1] : evLabel(e); }
-  function hideKey(monthKey, d, label) { return monthKey + "-" + d + ":" + label; }
-  function toggleHidden(key) {
-    if (hidden[key]) delete hidden[key]; else hidden[key] = true;
-    save(KEY_HIDDEN, hidden);
+  function isKindHidden(kind) { return !!legendHidden[kind]; }
+  function toggleKind(kind) {
+    if (legendHidden[kind]) delete legendHidden[kind]; else legendHidden[kind] = true;
+    save(KEY_LEGEND, legendHidden);
   }
 
   function emptyDay(key, d) {
@@ -169,29 +169,18 @@
   }
 
   // ---------- 달력 ----------
-  function chip(kind, text, opts) {
-    var hid = !!(opts && opts.hidden);
-    var c = el("div", "chip" + (kind === "live" ? " live" : "") + (hid ? " hid" : ""));
+  function chip(kind, text) {
+    var c = el("div", "chip" + (kind === "live" ? " live" : ""));
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
     var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
-    var body = el("div", "chip-body");
     if (r) {
-      body.appendChild(el("div", null, r[2]));
-      body.appendChild(el("div", "chip-time", r[1]));
+      var inner = el("div");
+      inner.appendChild(el("div", null, r[2]));
+      inner.appendChild(el("div", "chip-time", r[1]));
+      c.appendChild(inner);
     } else {
-      body.textContent = text;
-    }
-    c.appendChild(body);
-    if (hid) c.appendChild(el("div", "chip-hid-tag", "가림"));
-    if (opts && opts.onToggle) {
-      c.setAttribute("role", "button");
-      c.setAttribute("aria-pressed", hid ? "true" : "false");
-      c.setAttribute("aria-label", text + (hid ? " 가림" : ""));
-      c.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        opts.onToggle();
-      });
+      c.textContent = text;
     }
     return c;
   }
@@ -201,11 +190,16 @@
     box.style.width = "100%";
     var legend = el("div", "legend");
     Object.keys(COLORS).forEach(function (k) {
-      var it = el("div", "legend-item");
+      var hid = isKindHidden(k);
+      var it = el("div", "legend-item" + (hid ? " hid" : ""));
+      it.setAttribute("role", "button");
+      it.setAttribute("aria-pressed", hid ? "true" : "false");
+      it.setAttribute("aria-label", COLORS[k].name + (hid ? " 가림" : ""));
       var sw = el("span", "legend-swatch");
       sw.style.background = COLORS[k].bg;
       it.appendChild(sw);
       it.appendChild(document.createTextNode(COLORS[k].name));
+      it.addEventListener("click", function () { toggleKind(k); rerender(m.key); });
       legend.appendChild(it);
     });
     box.appendChild(legend);
@@ -234,16 +228,14 @@
         var num = el("div", "cal-num" + (col === 0 ? " sun" : col === 6 ? " sat" : ""));
         num.appendChild(el("span", null, String(c.d)));
         inner.appendChild(num);
-        function addChip(kind, text, label) {
-          var key = hideKey(m.key, c.d, label);
-          inner.appendChild(chip(kind, text, {
-            hidden: !!hidden[key],
-            onToggle: function () { toggleHidden(key); rerender(m.key); }
-          }));
+        order(c.fixed).forEach(function (e) {
+          if (!isKindHidden(e[0])) inner.appendChild(chip(e[0], evLabel(e)));
+        });
+        if (/중국어/.test(c.plan) && !/중국어/.test(c.short) && !isKindHidden("study")) inner.appendChild(chip("study", "중국어 공부"));
+        if (c.short) {
+          var sk = /운전|연수|중국어/.test(c.short) ? "study" : "me";
+          if (!isKindHidden(sk)) inner.appendChild(chip(sk, c.short));
         }
-        order(c.fixed).forEach(function (e) { addChip(e[0], evLabel(e), hideLabel(e)); });
-        if (/중국어/.test(c.plan) && !/중국어/.test(c.short)) addChip("study", "중국어 공부", "중국어 공부");
-        if (c.short) addChip(/운전|연수|중국어/.test(c.short) ? "study" : "me", c.short, c.short);
         cell.appendChild(inner);
       }
       grid.appendChild(cell);
@@ -459,6 +451,15 @@
     if (old) root.replaceChild(fresh, old); else root.appendChild(fresh);
   }
 
+  function renderSomeday() {
+    var wrap = el("section", "sub someday");
+    wrap.appendChild(el("h3", null, "언젠가 할 일"));
+    (D.someday || []).forEach(function (label) {
+      wrap.appendChild(tickItem("someday:" + label, label));
+    });
+    return wrap;
+  }
+
   function renderAll() {
     renderDday();
     var root = document.getElementById("months");
@@ -466,6 +467,7 @@
     root.appendChild(renderMonthNav());
     var m = D.months.find(function (x) { return x.key === monthSel; }) || D.months[0];
     root.appendChild(renderMonth(m));
+    root.appendChild(renderSomeday());
   }
 
   renderAll();

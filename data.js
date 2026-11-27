@@ -9,6 +9,16 @@ window.WYN_DATA = {
   // 「終わり」 D-day 기준일
   endDate: { y: 2027, mo: 6, d: 5 },
 
+  // 페이지 아래 고정 메모 체크리스트
+  someday: [
+    "배대지 작성",
+    "시트 정리",
+    "봇 만들기",
+    "필름 구매 돈 빼기",
+    "의상 잔금 내기",
+    "SE 외주 잔금 내기",
+  ],
+
   colors: {
     live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live" },
     unit: { bg: "#3E86C6", fg: "#FFFFFF", name: "유닛 연습" },
