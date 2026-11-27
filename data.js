@@ -2,7 +2,7 @@
 // 일정, 라이브 이름, 곡 목록은 전부 여기서만 고치면 돼. (app.js는 손대지 않아도 됨)
 //
 // 일정 종류(kind): "live" = solanin live, "unit" = 유닛 연습, "group" = solanin 연습,
-//                  "me" = 개인 일정, "study" = 자기계발
+//                  "appt" = 개인 약속, "me" = 개인 일정, "study" = 자기계발
 // 새 달은 months 배열에 추가하면 위쪽 달 전환에 나타난다.
 
 window.WYN_DATA = {
@@ -23,6 +23,7 @@ window.WYN_DATA = {
     live: { bg: "#FFFFFF", fg: "#111111", name: "solanin live", border: "#E6E6E6" },
     group: { bg: "#6E5D52", fg: "#FFFFFF", name: "solanin 연습", border: "#5A4C44" },
     unit: { bg: "#A9D8F5", fg: "#1f2a33", name: "유닛 연습", border: "#8EC4E8" },
+    appt: { bg: "#EEFAF5", fg: "#111111", name: "개인 약속", border: "#CDEBDD" },
     me: { bg: "#FFF4F7", fg: "#111111", name: "개인 일정", border: "#F3D3DC" },
     study: { bg: "#FFFBE8", fg: "#111111", name: "자기계발", border: "#EFE2A8" },
   },
@@ -82,7 +83,7 @@ window.WYN_DATA = {
     days: [
       { d: 1, w: "화", star: 3, fixed: [["live", "아이슈 리리"], ["group", "제주도 귀국 (오전)"]], short: "소품 목록", plan: "오전 중국어, 낮에 옷 콘텐츠 소품 목록 적기", tip: "충동 구매 조심, 남자친구한테 서운한 말은 하루 미루기" },
       { d: 2, w: "수", star: 2, fixed: [["group", "13:00 의상 수령"], ["group", "14:00~18:00 solanin 연습"], ["group", "19:00~21:00 아샤 촬영"]], short: "", plan: "오전 가벼운 홈트, 연습과 촬영만 소화하기", tip: "이사 문의, 계약, 깊은 대화 피하기" },
-      { d: 3, w: "목", star: 4, fixed: [], short: "인스타 콘셉트", plan: "오전 인스타 콘셉트 정하기, 오후 운전 필기 공부, 저녁 중국어 단어 외우기", tip: "갑작스러운 결정과 말다툼 피하기" },
+      { d: 3, w: "목", star: 4, fixed: [["group", "시간 미정 solanin 연습"]], short: "인스타 콘셉트", plan: "오전 인스타 콘셉트 정하기, 오후 운전 필기 공부, 저녁 중국어 단어 외우기", tip: "갑작스러운 결정과 말다툼 피하기" },
       { d: 4, w: "금", star: 5, luck: "good", fixed: [["unit", "17:30~19:00 리코"], ["unit", "19:00~22:00 제로"]], short: "체험단 신청", plan: "오전 체험단 신청, 낮에 부업 아이디어 적어 두고 19시 생탄 가기", tip: "말투만 부드럽게" },
       { d: 5, w: "토", star: 4, fixed: [["live", "하챠시테 리리"]], short: "운전 필기", plan: "오전 운전 필기 공부, 공연 전 방 정리", tip: "서두르지 말고 천천히 확인하기" },
       { d: 6, w: "일", star: 2, luck: "bad", fixed: [["live", "리리이베"]], short: "", plan: "공연은 대중교통으로 가고, 집에선 스킨케어만 하고 쉬기", tip: "운전, 장거리 이동, 계약, 큰 말다툼 꼭 피하기" },

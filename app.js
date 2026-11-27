@@ -69,7 +69,14 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function rank(e) { return e[0] === "live" ? 0 : e[0] === "me" ? 2 : 1; }
+  function rank(e) {
+    if (e[0] === "live") return 0;
+    if (e[0] === "unit" || e[0] === "group") return 1;
+    if (e[0] === "appt") return 2;
+    if (e[0] === "me") return 3;
+    if (e[0] === "study") return 4;
+    return 5;
+  }
   function tm(e) { var r = /^(\d{1,2}):(\d{2})/.exec(e[1]); return r ? parseInt(r[1], 10) * 60 + parseInt(r[2], 10) : 9999; }
   function order(xs) { return xs.slice().sort(function (a, b) { return rank(a) - rank(b) || tm(a) - tm(b); }); }
   function monthParts(key) { return key.split("-").map(function (s) { return parseInt(s, 10); }); }
@@ -146,7 +153,7 @@
     order(day.fixed).forEach(function (e, i) {
       if (e[0] === "live") return;
       var label = e[1].replace("그룹연습", "solanin 연습").replace("그룹 연습", "solanin 연습");
-      items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: e[0] === "me" ? "me" : "work" });
+      items.push({ id: "ev-" + i + "-" + e[0] + "-" + e[1], label: label, cat: (e[0] === "me" || e[0] === "appt") ? "me" : "work" });
     });
     if (lives.length) {
       items.push({ id: "review", label: "공연 후기 올리기", cat: "work" });
@@ -217,7 +224,7 @@
     c.style.background = COLORS[kind].bg;
     c.style.color = COLORS[kind].fg;
     if (COLORS[kind].border) c.style.border = "1px solid " + COLORS[kind].border;
-    var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?)\s+(.*)$/.exec(text);
+    var r = /^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2})?)?|시간 미정)\s+(.*)$/.exec(text);
     if (r) {
       var inner = el("div");
       inner.appendChild(el("div", null, r[2]));
