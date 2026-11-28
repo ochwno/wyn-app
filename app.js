@@ -12,12 +12,14 @@
   var KEY_SOMEDAY = "wyn.someday.v1";
   var KEY_SOMEDAY_OPEN = "wyn.somedayOpen.v1";
   var KEY_CL_FOLD = "wyn.clFold.v1";
+  var KEY_REVIEWS = "wyn.reviews.v1";
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   var checks = load(KEY_CHECKS);
   var setlists = load(KEY_SETLISTS);
   var legendHidden = load(KEY_LEGEND);
   var clFold = load(KEY_CL_FOLD);
+  var reviews = load(KEY_REVIEWS);
   try { localStorage.removeItem("wyn.hidden.v1"); } catch (e) {}
 
   function defaultSomedayItems() {
@@ -150,6 +152,56 @@
     var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " 「" + nxt.name + "」" : "";
     var body = head + "\n\n후기 내용\n" + (nextLine ? "\n" + nextLine : "");
     return lives.map(function () { return body; });
+  }
+
+  function reviewDateKey(m, day) {
+    var p = monthParts(m.key);
+    var d = day.d < 10 ? "0" + day.d : String(day.d);
+    return p[0] + "-" + (p[1] < 10 ? "0" + p[1] : String(p[1])) + "-" + d;
+  }
+
+  function reviewPost(m, day) {
+    var p = monthParts(m.key);
+    var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " 「" + liveName(p[1], day.d) + "」";
+    var nxt = nextLiveAfter(m.key, day.d);
+    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " 「" + nxt.name + "」" : "";
+    var mid = reviews[reviewDateKey(m, day)] || "";
+    var parts = [head];
+    if (mid) parts.push(mid);
+    if (nextLine) parts.push(nextLine);
+    return parts.join("\n\n");
+  }
+
+  function renderReviewEditor(m, day) {
+    var wrap = el("div", "review-ed");
+    wrap.appendChild(el("p", "label", "후기"));
+    var ta = document.createElement("textarea");
+    ta.className = "review-ta";
+    ta.setAttribute("aria-label", "후기");
+    ta.placeholder = "후기를 적어 주세요";
+    ta.rows = 6;
+    ta.value = reviews[reviewDateKey(m, day)] || "";
+    var pre = el("pre");
+    function paint() {
+      pre.textContent = reviewPost(m, day);
+    }
+    ta.addEventListener("input", function () {
+      var key = reviewDateKey(m, day);
+      var v = ta.value;
+      if (v) reviews[key] = v; else delete reviews[key];
+      save(KEY_REVIEWS, reviews);
+      paint();
+    });
+    wrap.appendChild(ta);
+    var box = el("div", "code");
+    paint();
+    var b = el("button", "copy-btn", "복사");
+    b.type = "button";
+    b.addEventListener("click", function () { copyText(reviewPost(m, day), b); });
+    box.appendChild(pre);
+    box.appendChild(b);
+    wrap.appendChild(box);
+    return wrap;
   }
 
   function checklistItems(day) {
@@ -477,8 +529,7 @@
     s1.appendChild(renderCalendar(m, day.d, function (d) { selDay[m.key] = d; rerender(m.key); }));
     s1.appendChild(renderChecklist(m, day));
     if (templates.length) {
-      s1.appendChild(el("p", "label", "라이브 후기 양식"));
-      templates.forEach(function (s) { s1.appendChild(codeBlock(s)); });
+      s1.appendChild(renderReviewEditor(m, day));
       s1.appendChild(el("p", "label", "세트리스트 양식"));
       templates.forEach(function (s, j) {
         s1.appendChild(renderSetlist(m.key + "-" + day.d + "-set-" + j, s.split("\n")[0]));

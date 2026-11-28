@@ -175,6 +175,28 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .tick.checked .box { background: var(--fill-primary); border-color: var(--fill-primary); }
 .tick.checked .lbl { text-decoration: line-through; }
 
+/* 라이브 후기 입력 */
+.review-ed { margin-top: 16px; }
+.review-ta {
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  resize: vertical;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.review-ta:focus { outline: 2px solid var(--border-strong); outline-offset: 1px; }
+
 /* 코드 블록 + 복사 */
 .code { position: relative; margin: 8px 0 12px; }
 .code pre { margin: 0; padding: 12px 14px; padding-right: 64px; background: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: 10px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
