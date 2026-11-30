@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var D = window.WYN_DATA;
+  var APP_VER = "v28";
   var COLORS = D.colors;
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -704,6 +705,8 @@
   }
 
   function renderAll() {
+    var verEl = document.getElementById("app-ver");
+    if (verEl) verEl.textContent = APP_VER;
     renderDday();
     renderSomeday();
     var root = document.getElementById("months");
@@ -714,10 +717,28 @@
   }
 
   renderAll();
-  // 자정이 지나면 D-day와 오늘 날짜 갱신
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) renderDday(); });
+  // 자정이 지나면 D-day와 오늘 날짜 갱신. 앱을 다시 열면 새 버전도 바로 받아 온다.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    renderDday();
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+    }
+  });
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { r.update(); }).catch(function () {}); });
+    var swRefreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      location.reload();
+    });
+    function registerSW() {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+        .then(function (r) { r.update(); })
+        .catch(function () {});
+    }
+    if (document.readyState === "complete") registerSW();
+    else window.addEventListener("load", registerSW);
   }
 })();

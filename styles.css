@@ -223,3 +223,5 @@ details.month[open] > summary::before { transform: rotate(45deg); }
 .week th, .week td { padding: 6px 8px; font-size: 11px; line-height: 16px; border-bottom: 1px solid var(--border-default); vertical-align: top; color: var(--text-primary); text-align: left; }
 .week th { color: var(--text-secondary); font-weight: 600; }
 .week td .fx + .fx { margin-top: 4px; }
+
+.app-ver { margin: 28px 0 0; font-size: 11px; line-height: 16px; color: var(--text-tertiary); text-align: right; }

@@ -33,8 +33,9 @@ window.WYN_DATA = {
     "11/28": "CUSE HACKER 2ND RELEASE EVENT",
     "11/29": "letter",
     "12/1": "큐피드 주의보",
+    "12/5": "Re:Bow ~ HCST Reboot Release Live ~",
     "12/6": "solanin Release Event: Haze",
-    "12/8": "주최 라이브",
+    "12/8": "mugen stage vol.11",
     "12/11": "FIRST DIVE",
   },
 

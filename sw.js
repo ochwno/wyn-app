@@ -1,6 +1,6 @@
 // 오프라인용 서비스 워커.
-// 인터넷이 되면 항상 새 파일을 먼저 받아오고(그래서 data.js를 고치면 바로 반영), 안 되면 저장해 둔 파일로 열어.
-const CACHE = "wyn-v27";
+// 인터넷이 되면 HTML/JS/CSS를 항상 새로 받아오고, 안 되면 저장해 둔 파일로 연다.
+const CACHE = "wyn-v28";
 const FILES = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // 문서와 일정 파일은 네트워크 우선, 실패하면 캐시.
   e.respondWith(
     fetch(req, { cache: "no-store" })
       .then((res) => {
