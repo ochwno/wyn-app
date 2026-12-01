@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var D = window.WYN_DATA;
-  var APP_VER = "v29";
+  var APP_VER = "v30";
   var COLORS = D.colors;
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
