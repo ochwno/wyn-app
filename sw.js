@@ -1,6 +1,6 @@
 // 오프라인용 서비스 워커.
 // 인터넷이 되면 HTML/JS/CSS를 항상 새로 받아오고, 안 되면 저장해 둔 파일로 연다.
-const CACHE = "wyn-v36";
+const CACHE = "wyn-v37";
 const FILES = [
   "./",
   "./index.html",
