@@ -2,7 +2,16 @@
 (function () {
   "use strict";
   var D = window.WYN_DATA;
-  var APP_VER = "v32";
+  // 버전은 index.html의 app.js?v= 하나에서만 읽는다 (따로 적지 않음).
+  var APP_VER = (function () {
+    var cur = document.currentScript && document.currentScript.src;
+    var m = /[?&]v=(\d+)/.exec(cur || "");
+    if (!m) {
+      var tags = document.querySelectorAll('script[src*="app.js"]');
+      for (var i = 0; i < tags.length && !m; i++) m = /[?&]v=(\d+)/.exec(tags[i].getAttribute("src") || "");
+    }
+    return m ? "v" + m[1] : "";
+  })();
   var COLORS = D.colors;
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
