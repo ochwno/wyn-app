@@ -37,6 +37,13 @@ window.WYN_DATA = {
     "12/6": "solanin Release Event: Haze",
     "12/8": "mugen stage vol.11",
     "12/11": "FIRST DIVE",
+    "12/15": "오늘도 아이돌 vol.39",
+    "12/16": "BOUND RUSH vol.7",
+    "12/22": "PIXEL PARTY vol.2",
+    "12/25": ["IDOL FEVER MEGA STAGE [CHRISTMAS SPECIAL] - DAY", "FLIP PLAY VOL.8 Christmas Day & Night Special"],
+    "12/26": "BOUND RUSH vol.8",
+    "12/27": "2026 RIKO Birthday 『HELLO SUNSHINE!』",
+    "12/31": "DESTINESIA",
   },
 
   // 세트리스트 버튼: 오리지널곡(발매순)

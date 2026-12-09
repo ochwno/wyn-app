@@ -92,7 +92,22 @@
   function tm(e) { var r = /^(\d{1,2}):(\d{2})/.exec(e[1]); return r ? parseInt(r[1], 10) * 60 + parseInt(r[2], 10) : 9999; }
   function order(xs) { return xs.slice().sort(function (a, b) { return rank(a) - rank(b) || tm(a) - tm(b); }); }
   function monthParts(key) { return key.split("-").map(function (s) { return parseInt(s, 10); }); }
-  function liveName(mo, d) { var n = D.liveNames[mo + "/" + d]; return n != null ? n : "공연명"; }
+  // 하루 공연 이름 목록 (같은 날 공연이 둘이면 배열). 없으면 ["공연명"].
+  function liveNameList(mo, d) {
+    var n = D.liveNames[mo + "/" + d];
+    var arr = Array.isArray(n) ? n : (n != null ? [n] : []);
+    arr = arr.filter(function (x) { return typeof x === "string" && x !== "" && x !== "null"; });
+    return arr.length ? arr : ["공연명"];
+  }
+  // 후기 맨 윗줄에 쓰는 「이름」 (둘이면 「이름1」 「이름2」)
+  function liveNameQuoted(mo, d) {
+    return liveNameList(mo, d).map(function (x) { return "「" + x + "」"; }).join(" ");
+  }
+  // 세트리스트 양식 i번째: 그 공연 이름 (이름이 공연 수보다 적으면 첫 이름)
+  function liveNameAt(mo, d, i) {
+    var arr = liveNameList(mo, d);
+    return arr[i] != null ? arr[i] : arr[0];
+  }
   function fmtLiveDate(y, mo, d, w) { return String(y).slice(-2) + "/" + mo + "/" + d + "(" + w + ")"; }
   function evLabel(e) {
     if (e[0] === "live") return "solanin live";
@@ -147,7 +162,7 @@
       for (var j = 0; j < m.days.length; j++) {
         var day = m.days[j];
         if (m.key === monthKey && day.d <= dayNum) continue;
-        if (day.fixed.some(isLive)) return { y: p[0], mo: p[1], d: day.d, w: day.w, name: liveName(p[1], day.d) };
+        if (day.fixed.some(isLive)) return { y: p[0], mo: p[1], d: day.d, w: day.w, name: liveNameQuoted(p[1], day.d) };
       }
     }
     return null;
@@ -157,11 +172,12 @@
     var lives = day.fixed.filter(isLive);
     if (!lives.length) return [];
     var p = monthParts(m.key);
-    var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " 「" + liveName(p[1], day.d) + "」";
     var nxt = nextLiveAfter(m.key, day.d);
-    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " 「" + nxt.name + "」" : "";
-    var body = head + "\n\n후기 내용\n" + (nextLine ? "\n" + nextLine : "");
-    return lives.map(function () { return body; });
+    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " " + nxt.name : "";
+    return lives.map(function (_, j) {
+      var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " 「" + liveNameAt(p[1], day.d, j) + "」";
+      return head + "\n\n후기 내용\n" + (nextLine ? "\n" + nextLine : "");
+    });
   }
 
   function reviewDateKey(m, day) {
@@ -172,9 +188,9 @@
 
   function reviewPost(m, day) {
     var p = monthParts(m.key);
-    var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " 「" + liveName(p[1], day.d) + "」";
+    var head = fmtLiveDate(p[0], p[1], day.d, day.w) + " " + liveNameQuoted(p[1], day.d);
     var nxt = nextLiveAfter(m.key, day.d);
-    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " 「" + nxt.name + "」" : "";
+    var nextLine = nxt ? "Next Live ➔ " + fmtLiveDate(nxt.y, nxt.mo, nxt.d, nxt.w) + " " + nxt.name : "";
     var mid = reviews[reviewDateKey(m, day)] || "";
     var parts = [head];
     if (mid) parts.push(mid);
