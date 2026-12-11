@@ -37,6 +37,7 @@ window.WYN_DATA = {
     "12/6": "solanin Release Event: Haze",
     "12/8": "mugen stage vol.11",
     "12/11": "FIRST DIVE",
+    "12/13": "null",
     "12/15": "오늘도 아이돌 vol.39",
     "12/16": "BOUND RUSH vol.7",
     "12/22": "PIXEL PARTY vol.2",

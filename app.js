@@ -96,7 +96,8 @@
   function liveNameList(mo, d) {
     var n = D.liveNames[mo + "/" + d];
     var arr = Array.isArray(n) ? n : (n != null ? [n] : []);
-    arr = arr.filter(function (x) { return typeof x === "string" && x !== "" && x !== "null"; });
+    // "null"은 12/13 공연의 실제 이름이라 빼지 않는다.
+    arr = arr.filter(function (x) { return typeof x === "string" && x !== ""; });
     return arr.length ? arr : ["공연명"];
   }
   // 후기 맨 윗줄에 쓰는 「이름」 (둘이면 「이름1」 「이름2」)
